@@ -154,18 +154,40 @@ hr {
 	white-space: nowrap;
 }
 
-/* View Transition */
-::view-transition-old(art-thumb-*) {
-  transform: scale(1);
-  opacity: 1;
+
+/* Theme Picker*/
+
+/* Default theme (light) */
+:root {
+  --bg-color: 255, 255, 255;
+  --text-color: 34, 41, 57;
+  --accent: 35, 55, 255;
+  --font: "Atkinson", sans-serif;
 }
 
-::view-transition-new(art-thumb-*) {
-  transform: scale(0.85);
-  opacity: 0;
+/* Dark theme */
+[data-theme="dark"] {
+  --bg-color: 15, 18, 25;
+  --text-color: 229, 233, 240;
+  --accent: 35, 55, 255;
+  --font: "Atkinson", sans-serif;
 }
 
-html::view-transition-group(art-thumb-*) {
-  animation-duration: 1000ms;
-  animation-timing-function: ease;
+/* Pink theme */
+[data-theme="pink"] {
+  --bg-color: 255, 228, 241;
+  --text-color: 57, 34, 57;
+  --accent: 255, 51, 153;
+  --font: "Atkinson", sans-serif;
+}
+
+/* Apply variables */
+body {
+  background-color: rgb(var(--bg-color));
+  color: rgb(var(--text-color));
+  font-family: var(--font);
+}
+
+a {
+  color: rgb(var(--accent));
 }

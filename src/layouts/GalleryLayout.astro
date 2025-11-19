@@ -3,13 +3,13 @@ import { Image } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { ViewTransitions } from 'astro:transitions';
-import { ClientRouter } from 'astro:transitions';
+import PesoJesus from '../assets/images/Peso_Jesus.png'
+
 
 const { artworks, title = "Gallery", description = "" } = Astro.props;
 ---
 
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <BaseHead title={title} description={description} />
     <style>
@@ -114,7 +114,7 @@ const { artworks, title = "Gallery", description = "" } = Astro.props;
   <body>
     <Header />
     <main>
-      <h1>{title}</h1>
+      <h1>{title} <Image src={PesoJesus} alt="Cartoon version of Jesus Azpitarte" height={40} transition:name="azpi"> </h1>
       <gallery-grid>
         {artworks.map((art, index) => (
           <art-piece 
