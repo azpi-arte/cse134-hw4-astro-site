@@ -1,0 +1,8 @@
+---
+import { getCollection } from 'astro:content';
+import GalleryLayout from '../layouts/GalleryLayout.astro';
+
+const artworks = await getCollection('gallery');
+---
+
+<GalleryLayout artworks={artworks} title="Art Gallery" description="A collection of my art pieces." />

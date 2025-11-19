@@ -1,0 +1,216 @@
+---
+import { Image } from 'astro:assets';
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { ViewTransitions } from 'astro:transitions';
+import { ClientRouter } from 'astro:transitions';
+
+const { artworks, title = "Gallery", description = "" } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <BaseHead title={title} description={description} />
+    <style>
+      main {
+        width: 100%;
+        margin: 0 auto;
+        padding: 1em;
+      }
+
+      gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1em;
+      }
+
+      art-piece {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        outline: none;
+      }
+
+      art-piece img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        transition: transform 0.3s;
+      }
+
+      art-piece img:focus,
+      art-piece:hover img {
+        transform: scale(1.05);
+      }
+
+      figcaption {
+        text-align: center;
+        margin-top: 0.5em;
+      }
+
+      /* Overlay Styles */
+      art-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: none;
+        background-color: rgba(0,0,0,0.85);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+      }
+
+      art-overlay[open] {
+        display: flex;
+      }
+
+      overlay-content {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2em;
+        max-width: 90vw;
+        max-height: 90vh;
+        background: white;
+        padding: 1em;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      overlay-image {
+        max-width: 100%;
+        max-height: 100%;
+        display: block;
+      }
+
+      overlay-meta {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+      }
+
+      overlay-nav {
+        position: absolute;
+        bottom: 1em;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 1em;
+      }
+
+      overlay-button {
+        background: white;
+        border: none;
+        padding: 0.5em 1em;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <Header />
+    <main>
+      <h1>{title}</h1>
+      <gallery-grid>
+        {artworks.map((art, index) => (
+          <art-piece 
+            tabindex="0" 
+            role="button" 
+            aria-label={`View ${art.data.title}`}
+            data-index={index}
+            data-description={art.data.description || ''}
+          >
+            <Image src={art.data.image} alt={art.data.title} />
+            <figcaption>{art.data.title}</figcaption>
+          </art-piece>
+        ))}
+      </gallery-grid>
+
+      <art-overlay id="overlay">
+        <overlay-content>
+          <overlay-image>
+            <img id="overlay-img" alt="" />
+          </overlay-image>
+          <overlay-meta id="overlay-meta">
+            <h2 id="overlay-title"></h2>
+            <p id="overlay-description"></p>
+          </overlay-meta>
+        </overlay-content>
+        <overlay-nav>
+          <overlay-button id="prev">Prev</overlay-button>
+          <overlay-button id="next">Next</overlay-button>
+          <overlay-button id="close">X</overlay-button>
+        </overlay-nav>
+      </art-overlay>
+
+    </main>
+    <Footer />
+
+    <!-- Client-side JS -->
+    <script type="module">
+      const overlay = document.getElementById('overlay');
+      const imgEl = document.getElementById('overlay-img');
+      
+      const titleEl = document.getElementById('overlay-title');
+      const descEl = document.getElementById('overlay-description');
+      const prevBtn = document.getElementById('prev');
+      const nextBtn = document.getElementById('next');
+      const closeBtn = document.getElementById('close');
+
+      let currentIndex = 0;
+      const artworks = [...document.querySelectorAll('art-piece')];
+
+      function openOverlay(index) {
+        const art = artworks[index];
+        const image = art.querySelector('img');
+        const caption = art.querySelector('figcaption');
+
+        imgEl.src = image.src;
+        imgEl.alt = image.alt;
+        titleEl.textContent = caption.textContent;
+        descEl.textContent = art.dataset.description || '';
+
+        overlay.setAttribute('open', '');
+        currentIndex = index;
+
+        imgEl.focus();
+      }
+
+      function closeOverlay() {
+        overlay.removeAttribute('open');
+      }
+
+      function next() {
+        currentIndex = (currentIndex + 1) % artworks.length;
+        openOverlay(currentIndex);
+      }
+
+      function prev() {
+        currentIndex = (currentIndex - 1 + artworks.length) % artworks.length;
+        openOverlay(currentIndex);
+      }
+
+      artworks.forEach((art, index) => {
+        art.addEventListener('click', () => openOverlay(index));
+        art.addEventListener('keydown', e => {
+          if(e.key === 'Enter') openOverlay(index);
+        });
+      });
+
+      prevBtn.addEventListener('click', prev);
+      nextBtn.addEventListener('click', next);
+      closeBtn.addEventListener('click', closeOverlay);
+
+      document.addEventListener('keydown', e => {
+        if(!overlay.hasAttribute('open')) return;
+        if(e.key === 'Escape') closeOverlay();
+        if(e.key === 'ArrowRight') next();
+        if(e.key === 'ArrowLeft') prev();
+      });
+    </script>
+  </body>
+</html>

@@ -153,3 +153,19 @@ hr {
 	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
 }
+
+/* View Transition */
+::view-transition-old(art-thumb-*) {
+  transform: scale(1);
+  opacity: 1;
+}
+
+::view-transition-new(art-thumb-*) {
+  transform: scale(0.85);
+  opacity: 0;
+}
+
+html::view-transition-group(art-thumb-*) {
+  animation-duration: 1000ms;
+  animation-timing-function: ease;
+}
